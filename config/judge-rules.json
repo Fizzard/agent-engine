@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "deterministicRules": {
+    "irreversibleActions": ["delete", "remove", "move", "rm", "rmdir", "delete_file", "move_file"],
+    "systemPaths": [
+      "/System",
+      "/Library",
+      "/Windows/System32",
+      "/Windows/SysWOW64",
+      "/usr/sbin",
+      "/bin/systemctl",
+      "C:\\Windows",
+      "C:\\Program Files",
+      "C:\\Program Files (x86)"
+    ],
+    "batchThreshold": 5
+  },
+  "approvalTriggers": {
+    "maxRetries": 3,
+    "checkpointEvery": 10,
+    "requireOnIrreversible": true,
+    "requireOnSystemPath": true,
+    "requireOnBatch": true
+  },
+  "llm": {
+    "model": "MiniMax-Text-01",
+    "temperature": 0.7,
+    "maxTokens": 2048,
+    "timeoutMs": 30000
+  }
+}

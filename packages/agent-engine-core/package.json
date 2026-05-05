@@ -1,0 +1,24 @@
+{
+  "name": "agent-engine-core",
+  "version": "1.0.0",
+  "description": "Agent Engine core runtime — executor, judge, MCP tools, LLM, and continuous learning",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "node test/test.js",
+    "clean": "rm -rf dist"
+  },
+  "keywords": ["agent", "llm", "automation"],
+  "license": "ISC",
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "uuid": "^11.1.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/node": "^22.13.10",
+    "@types/uuid": "^10.0.0",
+    "typescript": "^5.8.2"
+  }
+}

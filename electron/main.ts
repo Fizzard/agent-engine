@@ -70,9 +70,10 @@ async function initEngine() {
       height: 520,
       resizable: false,
       title: 'AgentEngine - 首次设置',
-      webPreferences: { preload, contextIsolation: true, nodeIntegration: false }
+      webPreferences: { preload: join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
     })
-    mainWindow.loadURL('http://localhost:5173?onboarding=1')
+    // 首次引导完成后，App 组件内检测到无配置会自动显示引导
+    mainWindow.loadFile(join(__dirname, '../dist/index.html'))
     mainWindow.on('closed', () => { mainWindow = null })
     console.log('[Agent Engine] 首次运行，显示引导界面')
     return
@@ -188,6 +189,16 @@ function setupIPC() {
 
   ipcMain.handle('config:set', async (_event, updates: Record<string, unknown>) => {
     configStore.update(updates as any)
+    return { success: true }
+  })
+
+  ipcMain.handle('app:reloadAfterSetup', async () => {
+    // 保存配置后，关闭引导窗口，创建主窗口
+    if (mainWindow) {
+      mainWindow.close()
+      mainWindow = null
+    }
+    createWindow()
     return { success: true }
   })
 

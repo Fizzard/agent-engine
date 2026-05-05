@@ -20,8 +20,8 @@ export default function Onboarding() {
         llmBaseUrl: baseUrl.trim(),
         sessionStorage: storage,
       })
-      // 刷新页面，让主进程重新初始化引擎
-      window.location.href = '/'
+      // 通知主进程重启
+      await (window as any).agentAPI.reloadAfterSetup()
     } catch (e) {
       setError('保存失败')
       setSaving(false)

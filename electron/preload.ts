@@ -21,6 +21,7 @@ const api = {
   getConfig: () => ipcRenderer.invoke('config:getAll'),
   setConfig: (updates: Record<string, unknown>) => ipcRenderer.invoke('config:set', updates),
   setJudgeRules: (rules: unknown) => ipcRenderer.invoke('config:setJudgeRules', rules),
+  reloadAfterSetup: () => ipcRenderer.invoke('app:reloadAfterSetup'),
 
   // 事件监听
   onStepChanged: (callback: (data: unknown) => void) => {

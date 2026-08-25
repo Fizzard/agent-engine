@@ -4,178 +4,91 @@
 
 [English](./README_EN.md) | 中文
 
----
-
-## 🎯 项目目标
-
-构建一个**真正能完成复杂任务的通用 Agent 引擎**。
-
-现有 Agent 的问题：能完成简单任务，但步骤一多就需要人类接管。
-原因：缺乏工作记忆、状态追踪、异常处理机制。
-
-本引擎解决这个核心问题。
+> **核心能力**：让 Agent 从"能回答"到"能真正完成复杂任务"——通过工作记忆、状态机和异常处理，解决多步骤任务易中断、需要人类接管的行业痛点。
 
 ---
 
-## ✨ 特性
+## 🏗️ 架构总览
+
+```mermaid
+graph TD
+    UI["Electron + React 桌面端<br/>日志轮转 · 自动更新 · 快速配置"]
+    Engine["Agent Engine 核心"]
+    Memory["工作记忆 Session<br/>任务中间状态可追溯"]
+    Executor["状态机引擎<br/>任务拆解 · 自动推进"]
+    Judge["Judge 异常处理层<br/>成功 / 失败 / 重试 / 换方案"]
+    Agents["6 专业 Agent<br/>General / Debug / Build<br/>Testing / CodeReview / File"]
+    Tools["MCP 协议 · 10+ 工具<br/>文件读写 · 代码执行 · Git · npm"]
+    Sandbox["安全沙箱<br/>命令白名单 · SSRF 防护 · 超时 · 输出截断"]
+    LLM["外部大模型接口"]
+    DB[("SQLite 持久化<br/>断点续传 · 重启恢复")]
+
+    UI --> Engine
+    Engine --> Memory
+    Engine --> Executor
+    Executor --> Judge
+    Judge --> Agents
+    Agents --> Tools
+    Tools --> Sandbox
+    Engine <--> LLM
+    Memory --> DB
+```
+
+**工作流**：UI 下达复杂任务 → 状态机拆解并推进 → Judge 判定每一步成败 → 自动路由到领域 Agent → 经 MCP 工具执行（沙箱隔离）→ Session 记忆全程持久化，中断可续传。
+
+---
+
+## ✨ 特性亮点
 
 ### 🧠 真正的任务完成能力
+- **工作记忆（Session）**：记录执行过程中所有中间状态，步骤可追溯
+- **状态机引擎（Executor）**：智能拆解、自动推进，不依赖人类接管
+- **异常处理层（Judge）**：自动判断成功/失败/重试/换方案，形成决策闭环
 
-- **工作记忆（Session）**：记录任务执行过程中的所有中间状态，步骤可追溯
-- **状态机引擎（Executor）**：控制任务执行流程，智能拆解、自动推进
-- **异常处理层（Judge）**：自动判断成功/失败/重试/换方案
-
-### 🔧 强大的工具生态
-
-- **MCP 协议支持**：内置 10+ 工具（文件读写、代码执行、Git、npm 等）
+### 🔧 工具生态与安全
+- **MCP 协议支持**：内置 10+ 工具（文件读写、代码执行、Git、npm 等），可扩展
 - **安全沙箱**：命令白名单、输出截断、超时控制
 - **SSRF 防护**：HTTP 请求自动检测和拦截恶意地址
 
 ### 💾 持久化与恢复
-
 - **SQLite 持久化**：重启不丢数据，Session 自动恢复
-- **断点续传**：任务中断后可从断点继续
-- **日志轮转**：5MB 自动切割，方便排查问题
-
-### 🤖 智能路由
-
-- **6 个专业 Agent**：GeneralAgent / DebugAgent / BuildAgent / TestingAgent / CodeReviewAgent / FileAgent
-- **自动任务分解**：根据任务类型智能路由到对应专家
+- **断点续传**：任务中断后从断点继续
+- **日志轮转**：5MB 自动切割，方便排查
 
 ### 🖥️ 桌面应用体验
-
 - **Electron + React**：原生桌面体验
 - **首次引导**：开箱即用，快速配置
 - **Auto-update**：自动检测更新，一键升级
 
 ---
 
-## 🏗️ 架构
-
-```
-┌─────────────────────────────────────────────┐
-│              Agent Engine                    │
-│                                             │
-│  第一层：工作记忆（Session）                   │
-│  第二层：状态机引擎（Executor）                │
-│  第三层：异常处理层（Judge）                   │
-│  第四层：记忆系统（Memory）                   │
-│                                             │
-│  外部：大模型（LLM）                          │
-│        MCP 协议（工具）                        │
-│        Electron IPC（通讯）                   │
-└─────────────────────────────────────────────┘
-```
-
-### 核心模块
-
-| 模块 | 路径 | 职责 |
-|------|------|------|
-| executor | packages/agent-engine-core/src/executor.ts | 任务执行状态机 |
-| judge | packages/agent-engine-core/src/judge.ts | 异常判断与恢复 |
-| session-manager | packages/agent-engine-core/src/session-manager.ts | Session 生命周期 |
-| llm | packages/agent-engine-core/src/llm.ts | LLM 调用与提示词 |
-| mcp | packages/agent-engine-core/src/mcp.ts | MCP 工具管理 |
-
----
-
-## 📦 安装
-
-### 前置要求
-
-- Node.js >= 18
-- npm >= 9
-- 模型 API Key（本项目使用 MiniMax API）
-
-### 安装步骤
+## 📦 快速开始
 
 ```bash
-# 克隆项目
+# 前置要求：Node.js >= 18, npm >= 9
 git clone https://github.com/Fizzard/agent-engine.git
 cd agent-engine
-
-# 安装依赖
 npm install
 
-# 开发模式运行
+# 开发模式
 npm run dev
-```
 
-### 构建桌面应用
-
-```bash
-# 构建 AppImage（Linux）
+# 构建
 npm run build
-
-# 构建完成后在 release/ 目录找到 AgentEngine-1.0.0.AppImage
 ```
-
----
-
-## 🚀 快速开始
-
-### 首次使用
-
-1. 启动应用后进入首次引导界面
-2. 输入你的模型 API Key（支持 MiniMax API）
-3. 开始使用
-
-### 基本使用
-
-1. 在输入框描述你的任务
-2. Agent 自动拆解任务并执行
-3. 每一步执行结果实时展示
-4. 可随时暂停/恢复/取消任务
-
-### 配置说明
-
-| 配置项 | 说明 |
-|--------|------|
-| API Key | 你的模型 API Key |
-| 模型名称 | 默认使用 MiniMax-M2.7 |
-| 沙箱超时 | 单个命令执行超时时间（默认 10s） |
-| 输出截断 | 单次输出最大长度（默认 10KB） |
-
----
-
-## 🛠️ 技术栈
-
-| 层级 | 技术 |
-|------|------|
-| 桌面框架 | Electron 34 |
-| 前端 | React 19 + TypeScript |
-| 构建工具 | Vite + vite-plugin-electron |
-| 数据库 | better-sqlite3 |
-| 日志 | electron-log |
-| 更新 | electron-updater |
-
----
-
-## 🔒 安全
-
-- **命令白名单**：只允许预定义的安全命令
-- **沙箱隔离**：进程级隔离，危险操作自动拦截
-- **输出截断**：防止恶意长输出攻击
-- **SSRF 防护**：HTTP 请求目标地址检测
 
 ---
 
 ## 📁 项目结构
 
 ```
-agent-engine/
-├── packages/
-│   └── agent-engine-core/     # 核心引擎（executor/judge/llm/mcp）
-├── electron/                  # Electron 主进程
-│   ├── main.ts               # 主进程入口
-│   ├── sqlite-session-store.ts # SQLite 持久化
-│   └── config-store.ts       # 配置管理
-├── src/                       # React UI
-│   ├── components/           # UI 组件
-│   └── App.tsx               # 应用入口
-├── config/                    # 沙箱配置
-├── release/                   # 构建输出
-└── e2e-*.js                  # 端到端测试
+├── electron/        # Electron 桌面端
+├── src/             # 核心源码（记忆/状态机/Judge/Agent 路由）
+├── packages/        # MCP 工具包
+├── config/          # 配置
+├── scripts/         # 构建脚本
+├── AGENT-ENGINE-SPEC.md   # 技术规格
+├── PROGRESS.md      # 开发进度
 ```
 
 ---
@@ -183,37 +96,21 @@ agent-engine/
 ## 🧪 测试
 
 ```bash
-# 运行所有 E2E 测试
-npm run test
-
-# 核心引擎测试
-node e2e-test.js
-
-# MCP 工具测试
-node e2e-mcp-test.js
-
-# SQLite 持久化测试
-node e2e-sqlite-persistence-test.js
+npm test          # 单元/端到端测试（含 SQLite 持久化、MCP 工具链）
 ```
 
 ---
 
-## 🤝 贡献
+## 📄 文档
 
-欢迎提交 Pull Request 或 Issue！
-
-查看 [CONTRIBUTING.md](./CONTRIBUTING.md) 了解贡献流程。
-
----
-
-## 📄 许可证
-
-本项目使用 ISC 许可证 - 查看 [LICENSE](./LICENSE) 了解更多
+- [技术规格 AGENT-ENGINE-SPEC.md](./AGENT-ENGINE-SPEC.md)
+- [开发进度 PROGRESS.md](./PROGRESS.md)
+- [贡献指南 CONTRIBUTING.md](./CONTRIBUTING.md)
 
 ---
 
-## 🔗 相关链接
+## 🎯 项目定位
 
-- [GitHub 仓库](https://github.com/Fizzard/agent-engine)
-- [问题反馈](https://github.com/Fizzard/agent-engine/issues)
-- [版本历史](./PROGRESS.md)
+现有 Agent 的普遍问题：**能完成简单任务，但步骤一多就需要人类接管**。本引擎通过工作记忆、状态机、Judge 异常处理这三大机制，让 Agent 具备长时间自动驾驶的能力——这是把 AI 拉进真实生产环境的关键一步。
+
+*License: MIT*
